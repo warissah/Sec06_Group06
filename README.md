@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # BeachBoard Lite
 
 BeachBoard Lite is a small club portal used for the CECS 378 course project. Students browse clubs, join them, and read club documents. Club officers edit their club's description and upload documents. Administrators manage user roles, download an encrypted member export, and review the audit log.
@@ -65,3 +66,7 @@ The tests in `tests/functional` check normal behavior. They must still pass afte
 | `beachboard/debug_server.py` | Diagnostics service |
 | `beachboard/templates/` | HTML templates |
 | `Dockerfile`, `docker-compose.yml` | Container configuration |
+=======
+# Sec06_Group06
+beachboard lite
+>>>>>>> a9ffdabdc05dbf2cbbe1de5fac92885ef3831488
