@@ -18,6 +18,7 @@ from flask import (
     session,
     url_for,
 )
+from werkzeug.utils import secure_filename
 
 from . import config
 from .auth import load_user, login_required, require_role
@@ -143,22 +144,32 @@ def create_app(test_config=None):
         if g.user["role"] != "admin" and club_role(club_id) != "officer":
             abort(403)
         uploaded = request.files.get("document")
-        if uploaded is None or not uploaded.filename:
+        name = secure_filename(uploaded.filename) if uploaded else ""
+        if not name:
             abort(400)
-        uploaded.save(os.path.join(app.config["UPLOAD_FOLDER"], uploaded.filename))
-        get_db().execute(
+        cursor = get_db().execute(
             "INSERT INTO documents (club_id, stored_name, uploaded_by) VALUES (?, ?, ?)",
-            (club_id, uploaded.filename, g.user["id"]),
+            (club_id, name, g.user["id"]),
         )
+        # The file lives under its row id, so no user-supplied text reaches a path.
+        uploaded.save(Path(app.config["UPLOAD_FOLDER"]) / str(cursor.lastrowid))
         get_db().commit()
         flash("Document uploaded.")
         return redirect(url_for("club_detail", club_id=club_id))
 
-    @app.get("/documents")
+    @app.get("/documents/<int:doc_id>")
     @login_required
-    def document():
-        name = request.args.get("name", "")
-        return send_file(os.path.join(app.config["UPLOAD_FOLDER"], name))
+    def document(doc_id):
+        row = get_db().execute("SELECT * FROM documents WHERE id = ?", (doc_id,)).fetchone()
+        if row is None:
+            abort(404)
+        if g.user["role"] != "admin" and club_role(row["club_id"]) is None:
+            abort(403)
+        return send_file(
+            Path(app.config["UPLOAD_FOLDER"]) / str(doc_id),
+            download_name=row["stored_name"],
+            as_attachment=True,  # never render an uploaded file in the site's origin
+        )
 
     @app.route("/profile", methods=("GET", "POST"))
     @login_required

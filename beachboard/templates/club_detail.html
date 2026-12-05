@@ -17,5 +17,5 @@
 </form>
 {% endif %}
 <h2>Documents</h2>
-<ul>{% for item in documents %}<li><a href="{{ url_for('document', name=item['stored_name']) }}">{{ item['stored_name'] }}</a></li>{% else %}<li>None</li>{% endfor %}</ul>
+<ul>{% for item in documents %}<li><a href="{{ url_for('document', doc_id=item['id']) }}">{{ item['stored_name'] }}</a></li>{% else %}<li>None</li>{% endfor %}</ul>
 {% endblock %}
