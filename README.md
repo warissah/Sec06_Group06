@@ -13,6 +13,17 @@ All accounts and records are synthetic. Run the application only on your own com
 | `officer1` | `learn-security` | Officer of the Cybersecurity Club |
 | `admin1` | not provided | Administrator |
 
+## Configure secrets
+
+The app reads its keys from environment variables and will not start without them. Put them in a `.env` file in the project folder (git-ignored; Docker Compose reads it automatically) or set them in your shell:
+
+```
+BEACHBOARD_SECRET_KEY=<a long random string>
+BEACHBOARD_EXPORT_KEY=<32 random bytes, base64-encoded>
+```
+
+To generate the values: `python3 -c "import base64,os,secrets; print(secrets.token_hex(32)); print(base64.b64encode(os.urandom(32)).decode())"`
+
 ## Run with Docker
 
 ```bash
