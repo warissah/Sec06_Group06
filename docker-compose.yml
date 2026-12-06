@@ -9,7 +9,6 @@ services:
       BEACHBOARD_UPLOAD_DIR: /data/uploads
       BEACHBOARD_SECRET_KEY: ${BEACHBOARD_SECRET_KEY:?set it in .env}
       BEACHBOARD_EXPORT_KEY: ${BEACHBOARD_EXPORT_KEY:?set it in .env}
-      MAIL_RELAY_PASSWORD: relay-Fall2026-synthetic
     volumes:
       - beachboard-data:/data
       - .:/app
@@ -18,9 +17,9 @@ services:
     build: .
     command: ["python", "-m", "beachboard.debug_server"]
     ports:
-      - "8081:8081"
+      - "127.0.0.1:8081:8081"
     environment:
-      MAIL_RELAY_PASSWORD: relay-Fall2026-synthetic
+      DEBUG_HOST: 0.0.0.0
 
 volumes:
   beachboard-data:
