@@ -2,6 +2,7 @@
 {% block content %}
 <h1>Your profile</h1>
 <form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <label>Display name <input name="display_name" value="{{ g.user['display_name'] }}" required></label>
   <label>Email <input name="email" type="email" value="{{ g.user['email'] }}" required></label>
   <button>Save</button>

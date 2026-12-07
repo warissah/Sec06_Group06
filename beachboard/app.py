@@ -3,6 +3,7 @@
 import csv
 import io
 import os
+import secrets
 from pathlib import Path
 
 from flask import (
@@ -45,6 +46,21 @@ def create_app(test_config=None):
     Path(app.config["UPLOAD_FOLDER"]).mkdir(parents=True, exist_ok=True)
     app.teardown_appcontext(close_db)
     app.before_request(load_user)
+
+    def csrf_token():
+        if "csrf_token" not in session:
+            session["csrf_token"] = secrets.token_hex(32)
+        return session["csrf_token"]
+
+    app.jinja_env.globals["csrf_token"] = csrf_token
+
+    @app.before_request
+    def check_csrf():
+        if request.method == "POST":
+            expected = session.get("csrf_token", "")
+            sent = request.form.get("csrf_token", "")
+            if not expected or not secrets.compare_digest(sent.encode(), expected.encode()):
+                abort(400)
 
     def club_role(club_id):
         if g.user is None:
@@ -192,10 +208,10 @@ def create_app(test_config=None):
         rows = get_db().execute("SELECT id, username, role, display_name FROM users").fetchall()
         return render_template("admin_users.html", rows=rows)
 
-    @app.get("/admin/users/<int:user_id>/role")
+    @app.post("/admin/users/<int:user_id>/role")
     @require_role("admin")
     def admin_change_role(user_id):
-        new_role = request.args.get("role", "")
+        new_role = request.form.get("role", "")
         if new_role not in {"student", "officer", "admin"}:
             abort(400)
         get_db().execute("UPDATE users SET role = ? WHERE id = ?", (new_role, user_id))
